@@ -61,6 +61,9 @@ class Hall(db.Model):
 
 class Seat(db.Model):
     __tablename__ = "seats"
+    __table_args__ = (
+        db.UniqueConstraint("seat_id", "hall_id", name="uq_seats_id_hall"),
+    )
     seat_id = db.Column(db.Integer, primary_key=True)
     hall_id = db.Column(db.Integer, db.ForeignKey("halls.hall_id"), nullable=False)
     row_label = db.Column(db.String(5), nullable=False)
@@ -98,6 +101,9 @@ class MovieGenre(db.Model):
 
 class Showtime(db.Model):
     __tablename__ = "showtimes"
+    __table_args__ = (
+        db.UniqueConstraint("showtime_id", "hall_id", name="uq_showtimes_id_hall"),
+    )
     showtime_id = db.Column(db.Integer, primary_key=True)
     movie_id = db.Column(db.Integer, db.ForeignKey("movies.movie_id"), nullable=False)
     hall_id = db.Column(db.Integer, db.ForeignKey("halls.hall_id"), nullable=False)
