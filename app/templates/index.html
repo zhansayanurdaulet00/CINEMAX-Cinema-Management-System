@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}CINEMAX | Cinema Experience{% endblock %}
+{% block content %}
+<section class="hero"><div class="hero-content"><p class="subtitle">WELCOME TO CINEMAX</p><h1>Experience Movies<br><span>Like Never Before</span></h1><p class="description">Discover amazing movies, enjoy unforgettable moments and book your cinema tickets easily.</p><a href="#movies" class="main-button">Explore Movies →</a></div></section>
+<section class="movies-section" id="movies">
+ <div class="section-heading"><div><p class="subtitle">NOW SHOWING</p><h2>Popular Movies</h2></div><span class="movie-count">{{ movies|length }} Movies</span></div>
+ <form class="search-form" method="get"><input name="q" value="{{ q }}" placeholder="Search movies..."><button class="main-button">Search</button></form>
+ <div class="movie-list">
+ {% for movie in movies %}
+ <article class="movie-card"><a class="poster" href="{{ url_for('main.movie_detail', movie_id=movie.movie_id) }}">
+ {% if movie.poster_url %}<img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster">{% else %}<div class="poster-placeholder">CINEMAX</div>{% endif %}
+ <span class="poster-number">{{ "%02d"|format(loop.index) }}</span><div class="poster-overlay">NOW SHOWING</div></a>
+ <div class="movie-info"><h3>{{ movie.title }}</h3><p class="genre">{{ movie.genres|map(attribute='genre_name')|join(', ') or 'Movie' }}</p>
+ <div class="movie-details"><span>◷ {{ movie.duration_minutes }} min</span><span>From {{ (movie.showtimes|map(attribute='ticket_price')|list|min) if movie.showtimes else '—' }} KZT</span></div>
+ <a class="book-button" href="{{ url_for('main.movie_detail', movie_id=movie.movie_id) }}">View & Book →</a></div></article>
+ {% else %}<p>No movies found. Please add movies in the Admin panel.</p>{% endfor %}
+ </div>
+</section>
+<section class="showtime-strip"><p class="subtitle">UPCOMING SHOWS</p><h2>Choose Your Session</h2><div class="table-wrap"><table><thead><tr><th>Movie</th><th>Cinema / Hall</th><th>Date & Time</th><th>Price</th><th></th></tr></thead><tbody>
+{% for s in showtimes %}<tr><td>{{ s.movie.title }}</td><td>{{ s.hall.cinema.cinema_name }} / {{ s.hall.hall_name }}</td><td>{{ s.start_at.strftime('%d %b %Y, %H:%M') }}</td><td>{{ s.ticket_price }} KZT</td><td><a class="small-button" href="{{ url_for('main.book_showtime', showtime_id=s.showtime_id) }}">Book</a></td></tr>{% else %}<tr><td colspan="5">No scheduled sessions.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="about-section" id="about"><p class="subtitle">ABOUT US</p><h2>More Than Just Movies</h2><p>CINEMAX brings people together through the magic of cinema. Discover your favorite movies and enjoy an unforgettable experience with us.</p></section>
+<section class="contact-section" id="contact"><h2>Enjoy the Magic of Cinema</h2><p>Your next favorite movie is waiting for you.</p><a href="#movies" class="main-button">Find Your Movie</a></section>
+{% endblock %}

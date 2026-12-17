@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Users | CINEMAX{% endblock %}
+{% block content %}<section class="admin-page"><p class="subtitle">ADMIN PANEL</p><h1>Users</h1><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Joined</th></tr></thead><tbody>{% for u in users %}<tr><td>{{ u.user_id }}</td><td>{{ u.full_name }}</td><td>{{ u.email }}</td><td>{{ u.role.role_name }}</td><td>{{ u.is_active }}</td><td>{{ u.created_at.strftime('%d %b %Y') }}</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

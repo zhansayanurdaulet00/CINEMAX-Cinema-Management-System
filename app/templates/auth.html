@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}{{ 'Sign Up' if mode == 'register' else 'Login' }} | CINEMAX{% endblock %}
+{% block content %}<section class="form-page"><form class="panel form-panel" method="post">
+<p class="subtitle">CINEMAX ACCOUNT</p><h1>{{ 'Create Account' if mode == 'register' else 'Welcome Back' }}</h1>
+{% if mode == 'register' %}<label>Full name<input name="full_name" required maxlength="100"></label><label>Phone (optional)<input name="phone" maxlength="20"></label>{% endif %}
+<label>Email<input type="email" name="email" required></label><label>Password<input type="password" name="password" required minlength="8"></label>
+<button class="main-button full">{{ 'Create Account' if mode == 'register' else 'Login' }}</button>
+<p class="muted">{% if mode == 'register' %}Already registered? <a href="{{ url_for('main.login') }}">Login</a>{% else %}No account? <a href="{{ url_for('main.register') }}">Sign Up</a>{% endif %}</p>
+</form></section>{% endblock %}

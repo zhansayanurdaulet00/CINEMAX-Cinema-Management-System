@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}My Profile | CINEMAX{% endblock %}
+{% block content %}<section class="form-page"><form method="post" class="panel form-panel"><p class="subtitle">ACCOUNT SETTINGS</p><h1>My Profile</h1><label>Full name<input name="full_name" value="{{ current_user.full_name }}" required></label><label>Email<input value="{{ current_user.email }}" disabled></label><label>Phone<input name="phone" value="{{ current_user.phone or '' }}"></label><button class="main-button full">Save Changes</button></form></section>{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | CINEMAX{% endblock %}
+{% block content %}
+<section class="admin-page">
+  <div class="admin-heading">
+    <div><p class="subtitle">CINEMAX CONTROL CENTER</p><h1>Admin Dashboard</h1></div>
+    <div class="admin-links">
+      <a href="{{ url_for('main.admin_movies') }}">Manage Movies</a>
+      <a href="{{ url_for('main.admin_showtimes') }}">Showtimes</a>
+      <a href="{{ url_for('main.admin_users') }}">Users</a>
+      <a href="{{ url_for('main.admin_bookings') }}">Bookings</a>
+    </div>
+  </div>
+
+  <form class="dashboard-filter" method="get" action="{{ url_for('main.admin_dashboard') }}">
+    <label>From <input type="date" name="date_from" value="{{ date_from }}"></label>
+    <label>To <input type="date" name="date_to" value="{{ date_to }}"></label>
+    <button class="main-button" type="submit">Apply Filter</button>
+    <a class="small-button" href="{{ url_for('main.admin_dashboard') }}">Refresh</a>
+  </form>
+
+  <div class="kpi-grid">
+    <div class="kpi"><span>Movies</span><b>{{ movie_count }}</b></div>
+    <div class="kpi"><span>Users</span><b>{{ user_count }}</b></div>
+    <div class="kpi"><span>Bookings in selected period</span><b>{{ booking_count }}</b></div>
+    <div class="kpi"><span>Ticket Revenue in selected period</span><b>{{ "{:,.2f}".format(revenue or 0) }} ₸</b></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="panel"><h3>Revenue by Cinema</h3><canvas id="cinemaChart"></canvas></div>
+    <div class="panel"><h3>Bookings by Month</h3><canvas id="monthChart"></canvas></div>
+    <div class="panel"><h3>Popular Movies</h3><canvas id="popularChart"></canvas></div>
+  </div>
+
+  <div class="panel">
+    <h2>Analytical Report 1: Cinema Revenue</h2>
+    <p class="subtitle">Based on SQL view: vw_cinema_revenue · All-time summary</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Cinema</th><th>City</th><th>Sold Tickets</th><th>Total Revenue</th></tr></thead>
+      <tbody>
+      {% for row in cinema_report %}
+        <tr><td>{{ row.cinema_name }}</td><td>{{ row.city }}</td><td>{{ row.sold_tickets }}</td><td>{{ "{:,.2f}".format(row.total_revenue or 0) }} ₸</td></tr>
+      {% else %}<tr><td colspan="4">No cinema report data available.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <h2>Analytical Report 2: Movie Performance</h2>
+    <p class="subtitle">Based on SQL view: vw_movie_performance · Top 10 movies by ticket sales</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Movie</th><th>Sold Tickets</th><th>Ticket Revenue</th><th>Reviews</th><th>Average Rating</th></tr></thead>
+      <tbody>
+      {% for row in movie_report %}
+        <tr><td>{{ row.title }}</td><td>{{ row.sold_tickets }}</td><td>{{ "{:,.2f}".format(row.ticket_revenue or 0) }} ₸</td><td>{{ row.review_count }}</td><td>{{ "%.2f"|format(row.average_rating or 0) }} / 5</td></tr>
+      {% else %}<tr><td colspan="5">No movie performance data available.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <h2>Analytical Report 3: Customer Booking Summary</h2>
+    <p class="subtitle">Based on SQL view: vw_customer_booking_summary · Top 10 customers by booking value</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Customer</th><th>Total Bookings</th><th>Confirmed</th><th>Cancelled</th><th>Booking Value</th></tr></thead>
+      <tbody>
+      {% for row in customer_report %}
+        <tr><td>{{ row.full_name }}</td><td>{{ row.total_bookings }}</td><td>{{ row.confirmed_bookings }}</td><td>{{ row.cancelled_bookings }}</td><td>{{ "{:,.2f}".format(row.booking_value or 0) }} ₸</td></tr>
+      {% else %}<tr><td colspan="5">No customer booking data available.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <h2>Latest Bookings</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Code</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for b in latest %}
+        <tr><td>{{ b.booking_code }}</td><td>{{ b.user.full_name }}</td><td>{{ b.booked_at.strftime('%d %b %Y') }}</td><td>{{ "{:,.2f}".format(b.total_amount or 0) }} ₸</td><td>{{ b.booking_status }}</td></tr>
+      {% else %}<tr><td colspan="5">No bookings yet.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<script>
+const cinemaLabels = {{ cinema_data|map(attribute=0)|list|tojson }};
+const cinemaValues = {{ cinema_data|map(attribute=1)|list|tojson }};
+const monthLabels = {{ month_data|map(attribute=0)|list|tojson }};
+const monthValues = {{ month_data|map(attribute=1)|list|tojson }};
+const popularLabels = {{ popular|map(attribute=0)|list|tojson }};
+const popularValues = {{ popular|map(attribute=1)|list|tojson }};
+
+new Chart(document.getElementById('cinemaChart'), {
+  type: 'bar',
+  data: { labels: cinemaLabels, datasets: [{ label: 'Revenue (KZT)', data: cinemaValues }] },
+  options: { responsive: true, plugins: { legend: { display: true } } }
+});
+new Chart(document.getElementById('monthChart'), {
+  type: 'line',
+  data: { labels: monthLabels, datasets: [{ label: 'Bookings', data: monthValues, tension: 0.3 }] },
+  options: { responsive: true }
+});
+new Chart(document.getElementById('popularChart'), {
+  type: 'doughnut',
+  data: { labels: popularLabels, datasets: [{ label: 'Sold tickets', data: popularValues }] },
+  options: { responsive: true }
+});
+</script>
+{% endblock %}
